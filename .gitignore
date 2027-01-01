@@ -1,0 +1,22 @@
+# Internal: design notes, planning docs and throwaway scripts
+/internal/
+/docs/superpowers/
+DESIGN.md
+*.local.*
+
+# Tools and editors
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+.env.*
+
+# Generated
+node_modules/
+dist/
+.astro/
+*.log
