@@ -1,0 +1,35 @@
+{
+  "name": "grecil.in",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --bun astro dev",
+    "build": "bun --bun astro build",
+    "preview": "bun --bun astro preview",
+    "check": "bun --bun astro check"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.4.0",
+    "@astrojs/mdx": "^8.2.1",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/host-grotesk": "^6.0.1",
+    "@fontsource-variable/sometype-mono": "^6.0.1",
+    "astro": "^7.5.7",
+    "katex": "^0.16.0",
+    "mermaid": "^13.0.0",
+    "rehype-katex": "^7.0.1",
+    "remark-github-blockquote-alert": "^2.1.1",
+    "remark-math": "^6.0.0",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@fontsource/host-grotesk": "5",
+    "@fontsource/sometype-mono": "5",
+    "@types/hast": "^3.0.5",
+    "satori": "^0.67.2",
+    "shiki": "^4.8.3",
+    "typescript": "6"
+  }
+}
