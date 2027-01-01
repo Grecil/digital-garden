@@ -1,0 +1,66 @@
+<script>
+  import mermaid from "mermaid";
+
+  // Mermaid draws in the browser, so this file is only loaded by posts that have a diagram.
+  const sources = [...document.querySelectorAll<HTMLElement>("pre:has(> code.language-mermaid)")].map((pre) => {
+    const figure = document.createElement("figure");
+    figure.className = "diagram";
+    figure.tabIndex = 0;
+    figure.role = "group";
+    figure.ariaLabel = "Diagram";
+    pre.replaceWith(figure);
+    figure.append(pre); // holds the space until the drawing is ready
+    return { figure, text: pre.textContent!.trim(), pre };
+  });
+
+  // Every colour goes through a CSS variable, so a diagram follows the theme, and the paper it is printed on, without being drawn again.
+  const named = {
+    background: "page", primaryColor: "tint", primaryBorderColor: "ink", primaryTextColor: "ink",
+    secondaryColor: "page", secondaryBorderColor: "muted", secondaryTextColor: "ink",
+    tertiaryColor: "page", tertiaryBorderColor: "rule", tertiaryTextColor: "ink",
+    lineColor: "muted", textColor: "ink", nodeTextColor: "ink", edgeLabelBackground: "page",
+    actorLineColor: "rule", signalColor: "ink", signalTextColor: "ink", labelBoxBkgColor: "tint", labelBoxBorderColor: "ink",
+    pieStrokeColor: "page", pieOuterStrokeColor: "page", pieLegendTextColor: "ink", pieTitleTextColor: "ink",
+    sectionBkgColor: "tint", altSectionBkgColor: "page", gridColor: "rule", taskTextOutsideColor: "ink",
+    rowOdd: "page", rowEven: "tint", erMarkerFill: "page",
+  };
+  // For charts that tell things apart by colour. Ink can be read on all four, in both themes.
+  const inks = ["#ff8f2b", "#93a7ff", "#e8382c", "#d9c3a3"];
+  const each = (name: string, color: (i: number) => string, from = 0) => Object.fromEntries(Array.from({ length: 12 }, (_, i) => [name + (i + from), color(i)]));
+  const css = getComputedStyle(document.documentElement), v = (name: string) => css.getPropertyValue(`--${name}`).trim();
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    fontFamily: v("sans"),
+    flowchart: { curve: "linear", padding: 16, diagramPadding: 1 },
+    gantt: { fontSize: 14, sectionFontSize: 14, barHeight: 24, barGap: 8, topPadding: 48, leftPadding: 96 },
+    sequence: { diagramMarginX: 1, diagramMarginY: 1, boxMargin: 16 },
+    themeVariables: {
+      ...Object.fromEntries(Object.entries(named).map(([key, name]) => [key, v(name)])),
+      fontSize: "16px", radius: 0, timelineRadius: 0,
+      noteBkgColor: "#ff8f2b", noteTextColor: "#07080f", noteBorderColor: "#ff8f2b",
+      taskBkgColor: "#ff8f2b", taskBorderColor: "#ff8f2b", taskTextColor: "#07080f",
+      ...each("cScale", (i) => inks[i % 4]), ...each("cScaleLabel", () => "#07080f"),
+      ...each("git", (i) => inks[i % 4]), ...each("gitBranchLabel", () => "#07080f"),
+      ...each("pie", (i) => inks[i % 4], 1), pieOpacity: "1", pieSectionTextColor: "#07080f",
+      xyChart: { plotColorPalette: inks.join(", ") },
+    },
+  });
+
+  await document.fonts.ready;
+  for (const [i, { figure, text, pre }] of sources.entries()) {
+    try {
+      const { svg } = await mermaid.render(`diagram-${i}`, text);
+      figure.innerHTML = svg;
+      for (const [key, name] of Object.entries(named)) figure.style.setProperty(`--mermaid-${key}`, `var(--${name})`);
+      // shrinks to fit, but only while its text can still be read; after that it scrolls
+      const drawing = figure.querySelector("svg")!;
+      drawing.style.minWidth = `${drawing.viewBox.baseVal.width * 0.8}px`;
+    } catch (error) {
+      pre.classList.add("failed");
+      figure.replaceWith(pre); // a mistake in the diagram shows its source
+      console.error(error);
+    }
+  }
+</script>

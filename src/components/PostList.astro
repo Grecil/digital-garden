@@ -1,0 +1,17 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { formatDate } from "../lib/posts";
+type Props = { posts: CollectionEntry<"posts">[] };
+---
+<ul class="rows">
+  {Astro.props.posts.map(({ id, data }) => (
+    <li>
+      <a href={`/writing/${id}/`}>
+        <img src={`/covers/${id}-small.svg`} width="72" height="48" alt="" />
+        <span class="name">{data.title}</span>
+        <s class="dots"></s>
+        <time datetime={data.date.toISOString().slice(0, 10)}>{formatDate(data.date)}</time>
+      </a>
+    </li>
+  ))}
+</ul>

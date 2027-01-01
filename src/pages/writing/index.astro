@@ -1,0 +1,18 @@
+---
+import Page from "../../layouts/Page.astro";
+import Title from "../../components/Title.astro";
+import PostList from "../../components/PostList.astro";
+import { getPosts } from "../../lib/posts";
+
+const posts = await getPosts();
+const years = Object.entries(Object.groupBy(posts, (p) => p.data.date.getUTCFullYear())).sort((a, b) => +b[0] - +a[0]);
+---
+<Page title="Writing – Grecil" description="Everything I have written, newest first." class="list">
+  <Title title="Writing" cover="page-writing"><p class="mono">{posts.length} posts, newest first</p></Title>
+  {years.map(([year, list]) => (
+    <section>
+      <h2>{year}</h2>
+      <PostList posts={list!} />
+    </section>
+  ))}
+</Page>

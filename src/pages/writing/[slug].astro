@@ -1,0 +1,97 @@
+---
+import { render } from "astro:content";
+import "katex/dist/katex.min.css";
+import "../../styles/article.css";
+import Page from "../../layouts/Page.astro";
+import Title from "../../components/Title.astro";
+import Diagrams from "../../components/Diagrams.astro";
+import { joinTitle } from "../../lib/rehype-article";
+import { describe, formatDate, getPosts } from "../../lib/posts";
+
+export const getStaticPaths = async () => {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({ params: { slug: post.id }, props: { post, newer: posts[i - 1], older: posts[i + 1] } }));
+};
+const { post, newer, older } = Astro.props;
+const { Content, headings } = await render(post);
+const sections = headings.filter((h) => h.depth === 2 && h.slug !== "footnote-label");
+---
+<Page title={post.data.title} description={describe(post)} type="article" image={`/og/${post.id}.png`}>
+  <article>
+    <Title title={post.data.title} cover={post.id}>
+      <time class="mono" datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date, "long")}</time>
+    </Title>
+    {sections.length > 3 && (
+      <details class="toc-small">
+        <summary class="mono">On this page</summary>
+        <ol>{sections.map((h) => <li><a href={`#${h.slug}`}>{joinTitle(h.text)}</a></li>)}</ol>
+      </details>
+    )}
+    <div class="read">
+      <div class="prose"><Content /></div>
+      {sections.length > 1 && (
+        <aside class="toc">
+          <nav aria-labelledby="toc">
+            <h2 id="toc" class="mono">On this page</h2>
+            <ol>{sections.map((h) => <li><a href={`#${h.slug}`}>{joinTitle(h.text)}</a></li>)}</ol>
+          </nav>
+        </aside>
+      )}
+    </div>
+  </article>
+  {(newer || older) && (
+    <nav class="next" aria-label="Other posts">
+      {[["Newer", newer], ["Older", older]].map(([label, p]: any) => p && (
+        <a href={`/writing/${p.id}/`}>
+          <img src={`/covers/${p.id}-band.svg`} width="480" height="144" alt="" loading="lazy" />
+          <span class="mono">{label}</span>
+          <span class="name">{p.data.title}</span>
+        </a>
+      ))}
+    </nav>
+  )}
+  {post.body?.includes("```mermaid") && <Diagrams />}
+  <script>
+    // Copy buttons. The browser only allows copying on a secure page.
+    if (navigator.clipboard) for (const pre of document.querySelectorAll<HTMLElement>(".prose pre.astro-code")) {
+      const box = document.createElement("div"), button = document.createElement("button");
+      box.className = "code";
+      button.type = "button";
+      button.className = "copy";
+      button.ariaLive = "polite";
+      button.textContent = "Copy";
+      let timer = 0;
+      button.onclick = async () => {
+        await navigator.clipboard.writeText(pre.innerText);
+        button.textContent = "Copied";
+        clearTimeout(timer);
+        timer = window.setTimeout(() => (button.textContent = "Copy"), 1500);
+      };
+      pre.replaceWith(box);
+      box.append(pre, button);
+    }
+
+    // The length of a text is rarely a multiple of 24px. This makes it one, so what follows is back on the grid.
+    const prose = document.querySelector<HTMLElement>(".prose")!;
+    new ResizeObserver(([entry]) => { prose.style.paddingBottom = `${48 + ((24 - ((entry.contentRect.height + 72) % 24)) % 24)}px`; }).observe(prose);
+
+    // The section being read is the last one whose heading has passed the top part of the window
+    const nav = document.querySelector<HTMLElement>(".toc nav"), links = [...document.querySelectorAll<HTMLAnchorElement>(".toc a")];
+    const heads = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))!);
+    const first = prose.firstElementChild === heads[0] ? 0 : -1; // nothing is marked while you read an introduction without a heading
+    let queued = false, last = -1;
+    const mark = () => {
+      queued = false;
+      const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+      const now = end ? heads.length - 1 : Math.max(first, heads.findLastIndex((h) => h.getBoundingClientRect().top < 48));
+      links.forEach((a, i) => (i === now ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
+      // a list too long for the window follows along
+      if (now !== last && nav && nav.scrollHeight > nav.clientHeight) nav.scrollTop = now < 0 ? 0 : links[now].offsetTop + links[now].parentElement!.offsetTop - nav.clientHeight / 2;
+      last = now;
+    };
+    if (links.length) {
+      mark();
+      addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(mark); } }, { passive: true });
+    }
+  </script>
+</Page>

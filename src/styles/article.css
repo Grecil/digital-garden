@@ -1,0 +1,200 @@
+/* Everything Markdown can produce. */
+.prose { position: relative; isolation: isolate; min-width: 0; padding: 24px 0 48px; font-size: 1.125rem; line-height: 1.6; }
+/* long text sits on a plain sheet, so the grid stops at its edges */
+.prose::before { content: ""; position: absolute; z-index: -1; inset: 1px -24px 0 -23px; background: var(--page); }
+.prose > * + * { margin-top: 24px; }
+.prose :is(p, li) { text-wrap: pretty; overflow-wrap: break-word; }
+.prose a { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.prose strong { font-weight: 650; }
+.prose del { color: var(--muted); }
+
+/* Headings */
+.prose :is(h2, h3, h4, h5, h6) { line-height: 1.25; letter-spacing: -0.015em; }
+.prose h2 { font-size: 1.75rem; margin-top: 72px; letter-spacing: -0.02em; text-wrap: pretty; } /* balance would make every line as short as the one beside the strip */
+/* the four inks run in from the edge of the sheet, like the colour bars printers put there */
+.prose h2::before { content: ""; float: right; margin: calc(0.625em - 6px) -24px 0 24px; width: 144px; height: 12px; background: url(/art/strip.svg); }
+.prose > h2:first-child::before { content: none; } /* the cover is right above */
+.prose h3 { font-size: 1.375rem; margin-top: 48px; }
+.prose :is(h4, h5, h6) { font-size: 1.125rem; margin-top: 36px; letter-spacing: 0; }
+.prose :is(h2, h3, h4, h5, h6) + * { margin-top: 16px; }
+.prose > :first-child { margin-top: 0; }
+.prose :is(h2, h3, h4) a { color: inherit; text-decoration-color: var(--muted); text-underline-offset: 6px; }
+
+/* Lists */
+.prose :is(ul, ol) { display: grid; gap: 12px; padding-left: 24px; }
+.prose ol { padding-left: 36px; }
+.prose li { position: relative; min-width: 0; }
+.prose li > * + *, .prose li > :is(ul, ol) { margin-top: 12px; }
+.prose ul > li::before { content: ""; position: absolute; left: -20px; top: 0.6em; width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
+.prose ul ul > li::before { background: none; border: 1.5px solid var(--orange); }
+.prose ol > li::before { content: counter(list-item) "."; position: absolute; right: calc(100% + 12px); top: 1.5px; font: 500 0.9375rem/1.92 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.prose .task-list-item::before { display: none; }
+.prose .task-list-item input { appearance: none; position: absolute; left: -24px; top: calc(0.4em + 2px); width: 14px; height: 14px; border: 1.5px solid var(--muted); }
+.prose .task-list-item input:checked { border-color: var(--red); background: radial-gradient(circle, var(--red) 3.5px, #0000 4px); }
+
+/* Quotes and notes: a strip of dots down the side */
+.prose :is(blockquote, .markdown-alert) { position: relative; padding-left: 36px; }
+.prose :is(blockquote, .markdown-alert)::before {
+  --dot: var(--orange);
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc((100% - 6px - round(down, 100% - 6px, 12px)) / 2);
+  width: 18px;
+  height: calc(round(down, 100% - 6px, 12px) + 6px); /* starts and ends on the same row */
+  background:
+    radial-gradient(circle at 3px 3px, var(--dot) 2.6px, #0000 3px) 0 0 / 12px 12px repeat-y,
+    radial-gradient(circle at 3px 3px, var(--dot) 1.9px, #0000 2.3px) 6px 6px / 12px 12px repeat-y,
+    radial-gradient(circle at 3px 3px, var(--dot) 1.2px, #0000 1.6px) 12px 0 / 12px 12px repeat-y;
+}
+.prose :is(blockquote, .markdown-alert) > * + * { margin-top: 16px; }
+.prose .markdown-alert > :first-child { font-weight: 650; text-transform: lowercase; }
+.prose .markdown-alert > :first-child::first-letter { text-transform: uppercase; }
+.prose .markdown-alert > :first-child svg { display: none; }
+.prose .markdown-alert > :nth-child(2) { margin-top: 0; }
+.prose .markdown-alert:is(.markdown-alert-warning, .markdown-alert-caution)::before { --dot: var(--red); }
+.prose .markdown-alert:is(.markdown-alert-note, .markdown-alert-tip)::before { --dot: var(--blue); }
+
+/* A divider is a line of dots that swells in the middle. Next to a heading or code it adds nothing. */
+.prose hr { height: 24px; border: 0; margin-block: 36px; background: url(/art/divider.svg) 50% 50% no-repeat; }
+.prose :is(hr:has(+ :is(h2, h3, h4, pre, .code)), :is(pre, .code) + hr) { display: none; }
+
+/* Code */
+.prose :not(pre) > code { font: 450 0.9em var(--mono); padding: 1px 3px; background: var(--tint); -webkit-box-decoration-break: clone; box-decoration-break: clone; overflow-wrap: anywhere; }
+.prose strong code { font-weight: 650; }
+.code { position: relative; }
+.prose pre { margin-inline: -23px -24px; padding: 18px 24px 18px 23px; overflow-x: auto; background: var(--tint); font: 450 0.9375rem/1.5rem var(--mono); tab-size: 4; }
+.prose pre code { font: inherit; }
+.prose .code { margin-inline: -23px -24px; background: var(--tint); }
+.prose .code pre { margin: 0; background: none; }
+/* inside a list or a quote, code lines up with the text around it */
+.prose :is(li, blockquote, .markdown-alert) :is(.code, :not(.code) > pre) { margin-left: 0; }
+.prose :is(li, blockquote, .markdown-alert) pre { padding-left: 18px; }
+.prose .code .line:first-child { padding-right: 72px; } /* so the end of a long line can scroll out from under the button */
+/* long listings count every fifth line, like printed ones. A phone has no room for it. */
+.prose pre code { counter-reset: line; }
+.prose .line { position: relative; counter-increment: line; }
+@media not (max-width: 720px) { .prose > .code:has(.line:nth-child(10)) .line:nth-child(5n)::before { content: counter(line); position: absolute; left: -18px; top: 1px; color: var(--muted); font: 450 10px/1.25rem var(--mono); user-select: none; } }
+.copy { position: absolute; top: 12px; right: 12px; padding: 0 12px; border: 0; background: var(--tint); color: var(--muted); font: 500 0.875rem/2.25rem var(--mono); cursor: pointer; }
+.copy::before { content: ""; position: absolute; inset: 0 100% 0 -36px; background: linear-gradient(to right, #0000, var(--tint)); pointer-events: none; }
+
+/* Maths */
+.prose .keep { white-space: nowrap; }
+.prose .keep wbr { white-space: normal; }
+@media (max-width: 16em) { .prose .keep { white-space: normal; } } /* very large text on a small phone */
+.prose i.math { font: italic 1.1em/1 KaTeX_Math, serif; }
+.prose i.leans { padding-right: 0.1em; } /* these reach past their own box */
+.prose .katex { font-size: 1.12em; }
+.prose :not(.katex-display) > .katex .base:has(.mfrac) { margin-block: 4px; } /* a fraction in a sentence is taller than its line */
+.prose .katex-display { margin: 14px 0 -16px; padding-block: 8px 14px; overflow: auto hidden; }
+.prose li .katex-display { margin: 6px 0 -12px; }
+.prose .katex-display > .katex { width: max-content; min-width: 100%; }
+
+/* Tables */
+.scroll { margin-bottom: -12px; padding-bottom: 12px; overflow-x: auto; }
+/* up to 40rem before it scrolls, so a phone does not squash the last column */
+.prose table { border-collapse: collapse; width: max-content; min-width: 100%; max-width: 40rem; font-size: 1rem; line-height: 1.5rem; font-variant-numeric: tabular-nums; }
+.prose :is(th, td) { padding: 11px 24px 12px 0; text-align: start; vertical-align: top; border-bottom: 1px solid var(--rule); }
+.prose :is(th, td)[align="right"] { text-align: end; }
+.prose :is(th, td)[align="center"] { text-align: center; }
+.prose :is(th, td):last-child { padding-right: 0; }
+.prose th { font: 500 0.875rem/1.5rem var(--mono); color: var(--muted); white-space: nowrap; border-color: var(--ink); }
+
+/* Pictures and diagrams */
+.prose img { width: auto; height: auto; max-height: min(720px, 85vh); } /* a tall screenshot fits the window */
+.prose img.inline { display: inline; vertical-align: middle; }
+:root[data-theme="dark"] .prose img:not([src^="/art/"]) { background: #fff0dc; } /* paper behind see-through pictures, whose lines are usually black */
+.prose mark { padding: 1px 3px; background: var(--orange); color: #07080f; }
+.prose :is(iframe, video) { display: block; max-width: 100%; border: 0; }
+.prose video { height: auto; }
+.prose p:has(> img:only-child) + p:has(> em:only-child) { margin-top: 12px; font-size: 1rem; color: var(--muted); }
+.prose p:has(> img:only-child) + p > em { font-style: normal; }
+.diagram { padding-bottom: 12px; overflow-x: auto; }
+@media (scripting: enabled) { .prose pre:not(.failed):has(> .language-mermaid) { visibility: hidden; } }
+.diagram svg { margin-inline: auto; }
+.diagram .grid text { font-size: 12px; }
+.diagram rect { rx: 0; ry: 0; }
+/* Mermaid always draws a timeline's axis in black, and underlines its boxes in colours of its own */
+.diagram .lineWrapper line { stroke: var(--ink) !important; }
+.diagram .lineWrapper :is(path, .arrowhead), .diagram marker:has(~ * .lineWrapper) path { fill: var(--ink) !important; }
+.diagram [class^="node-line"] { display: none; }
+.diagram svg:has([class^="bar-plot"]) [class^="line-plot"] path { stroke: var(--ink) !important; } /* a line over bars */
+
+/* Anything that scrolls sideways has a thin scrollbar, and fades out on the right until you reach its end */
+.prose :is(pre, .scroll, .katex-display, .diagram) { scrollbar-width: thin; scrollbar-color: var(--rule) #0000; }
+@property --fade { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@supports (animation-timeline: scroll()) {
+  .prose :is(pre, .scroll, .katex-display, .diagram) {
+    /* written out, because the build joins the short form with the timeline and browsers reject the result */
+    animation-name: fade;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(self inline);
+  }
+  /* the mask is in here, because one that hides nothing still makes letters softer. This way only things that scroll have it. */
+  @keyframes fade {
+    0%, 80% { --fade: 48px; mask-image: linear-gradient(to left, #0000, #000 var(--fade)); }
+    100% { --fade: 0px; mask-image: linear-gradient(to left, #0000, #000 var(--fade)); }
+  }
+}
+/* the fade would cut through the ring */
+.prose :is(.scroll, .katex-display, .diagram):focus-visible { animation: none; }
+.prose pre:focus-visible { outline-offset: -2px; }
+.code:has(pre:focus-visible)::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--link); pointer-events: none; }
+.prose .code pre { outline: none; }
+.copy:focus-visible { outline-offset: -2px; }
+.copy:focus-visible::before { content: none; }
+
+/* Small things */
+.prose kbd { font: 500 0.85em var(--mono); padding: 2px 6px; border: 1px solid var(--muted); border-bottom-width: 3px; }
+.prose summary { cursor: pointer; font-weight: 600; }
+.prose summary::marker { color: var(--red); }
+.prose details > * + * { margin-top: 12px; }
+.prose sup { font: 500 0.75em/0 var(--mono); }
+.prose .power { font-family: inherit; }
+.prose sup a { text-decoration: none; padding: 4px 2px; }
+/* a link in the text is underlined already, so pointing at it makes the line thicker */
+@media (hover: hover) {
+  .prose a:hover { text-decoration-line: underline; text-decoration-thickness: 2px; }
+  .prose :is(h2, h3, h4) a:hover { text-decoration-color: currentColor; }
+}
+.prose .footnotes { margin-top: 72px; font-size: 1rem; }
+.prose .footnotes li::before { top: 0; }
+.prose .footnotes h2 { font-size: 1.375rem; margin: 0; }
+.prose .footnotes h2::before { content: none; }
+
+@media (max-width: 720px) {
+  .prose { font-size: 1.0625rem; }
+  .prose :is(p, li) { text-wrap: wrap; } /* pretty leaves holes in a narrow column */
+  .prose::before { inset-inline: calc(-1 * var(--edge)); }
+  .prose h2 { font-size: 1.5rem; margin-top: 56px; }
+  .prose h2::before { margin-right: calc(-1 * var(--edge)); margin-left: 12px; width: 96px; background-image: url(/art/strip-phone.svg); }
+  .prose h3 { font-size: 1.25rem; margin-top: 40px; }
+  .prose :is(h2, h3) + h3 { margin-top: 16px; }
+  .prose pre { margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); font-size: 0.875rem; }
+  .prose :is(.scroll, .katex-display, .diagram) { margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); }
+  .prose :is(.scroll, .katex-display, .diagram):focus-visible { outline-offset: -2px; } /* these reach the edge of the screen */
+  .prose ol > li::before { top: 0.5px; }
+  .prose .code { margin-inline: calc(-1 * var(--edge)); }
+  .copy { display: none; } /* it would sit on top of the code */
+  .prose .code .line:first-child { padding-right: 0; }
+}
+@media (forced-colors: active) {
+  .toc li::before, .prose :is(ul > li, blockquote, .markdown-alert)::before, .prose .task-list-item input { forced-color-adjust: none; }
+  .prose :is(.code, :not(.code) > pre) { outline: 1px solid; } /* the tint is gone */
+}
+@media print {
+  body :is(.top, .foot, .toc, .toc-small, .next, .copy) { display: none; }
+  body .title { margin-top: 0; }
+  body .read { display: block; }
+  .prose :is(pre, .scroll, .katex-display, .diagram) { animation: none; }
+  .prose pre { white-space: pre-wrap; }
+  /* paper can't be scrolled, so wide things wrap or shrink */
+  .prose :is(.scroll, .katex-display, .diagram) { overflow: visible; }
+  .prose table { width: 100%; max-width: none; font-size: 0.875rem; }
+  .prose :is(th, td) { padding-right: 16px; }
+  .prose .katex-display { font-size: 0.8em; }
+  .diagram svg { min-width: 0 !important; }
+  .prose :is(h2, h3, h4) { break-after: avoid; }
+  .prose :is(pre, .diagram, img, tr) { break-inside: avoid; }
+}
