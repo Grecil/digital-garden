@@ -1,0 +1,60 @@
+---
+import Page from "../layouts/Page.astro";
+import PostList from "../components/PostList.astro";
+import { getPosts } from "../lib/posts";
+
+const posts = await getPosts();
+const latest = 8;
+const links = [
+  ["GitHub", "https://github.com/Grecil"],
+  ["LinkedIn", "https://linkedin.com/in/grecil"],
+  ["X", "https://x.com/grecil_"],
+];
+const projects = [
+  { name: "PGPuzzles", href: "https://pgpuzzles.grecil.in", image: "pgpuzzles", text: "Animated puzzles that show how Postgres works inside." },
+  { name: "Vault", href: "https://vault.grecil.in", image: "vault", text: "A place to store files and share them with a link." },
+];
+const contests = [
+  ["Codeforces", "Expert", "1749", "https://codeforces.com/profile/grecil"],
+  ["CodeChef", "5 stars", "2045", "https://www.codechef.com/users/grecil"],
+  ["LeetCode", "Guardian", "2305", "https://leetcode.com/grecil"],
+  ["AtCoder", "3 kyu", "1504", "https://atcoder.jp/users/grecil"],
+];
+const intro = "I write about Algorithms, Distributed Systems, Machine Learning and the things I learn while building software.";
+---
+<Page title="Grecil" description={intro} class="home">
+  <section class="hero">
+    <h1>Grecil</h1>
+    <p>{intro.replace(/(Distributed|Machine) /g, "$1\u00a0")}</p>
+    <ul class="links mono">{links.map(([name, href]) => <li><a href={href} rel="me">{name}</a></li>)}</ul>
+  </section>
+  <div class="cols">
+    <section>
+      <h2>Writing</h2>
+      <PostList posts={posts.slice(0, latest)} />
+      {posts.length > latest && <p class="more mono"><a href="/writing/">All {posts.length} posts</a></p>}
+    </section>
+    <section>
+      <h2>Contests</h2>
+      <ul class="contests">
+        {contests.map(([site, rank, rating, href]) => (
+          <li><a href={href}><span class="name">{site}</span><i>{rank}</i><s class="dots"></s><b>{rating}</b></a></li>
+        ))}
+      </ul>
+    </section>
+  </div>
+  <section id="projects">
+    <h2>Projects</h2>
+    <ul class="projects">
+      {projects.map((p) => (
+        <li>
+          <a href={p.href}>
+            <img src={`/art/${p.image}.svg`} width="480" height="216" alt="" />
+            <span class="name">{p.name}</span>
+            <p>{p.text}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Page>

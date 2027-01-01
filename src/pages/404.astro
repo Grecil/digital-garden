@@ -1,0 +1,13 @@
+---
+import Page from "../layouts/Page.astro";
+import Title from "../components/Title.astro";
+import PostList from "../components/PostList.astro";
+import { getPosts } from "../lib/posts";
+---
+<Page title="Page not found – Grecil" class="list">
+  <Title title="There is no page here" cover="page-404"><p class="mono">Error 404</p></Title>
+  <section>
+    <p class="lead">The link may be old, or the address may have a typo. These are the latest posts, in case one of them is what you came for.</p>
+    <PostList posts={(await getPosts()).slice(0, 5)} />
+  </section>
+</Page>

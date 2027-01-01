@@ -1,0 +1,92 @@
+---
+import "@fontsource-variable/host-grotesk/wght.css";
+import "@fontsource-variable/host-grotesk/wght-italic.css";
+import "@fontsource-variable/sometype-mono/wght.css";
+import "@fontsource-variable/sometype-mono/wght-italic.css";
+import "../styles/global.css";
+import sans from "@fontsource-variable/host-grotesk/files/host-grotesk-latin-wght-normal.woff2?url";
+import mono from "@fontsource-variable/sometype-mono/files/sometype-mono-latin-wght-normal.woff2?url";
+
+type Props = { title: string; description?: string; class?: string; image?: string; type?: "website" | "article" };
+const { title, description, class: name, image = "/og/home.png", type = "website" } = Astro.props;
+const home = Astro.url.pathname === "/";
+const url = new URL(Astro.url.pathname, Astro.site);
+const missing = Astro.url.pathname.startsWith("/404"); // shown at every wrong address, so it has none of its own
+const here = (path: string) => (Astro.url.pathname === path ? "page" : undefined);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    {missing ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="alternate" type="application/rss+xml" title="Grecil" href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#fff0dc" />
+    <meta property="og:title" content={title} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:type" content={type} />
+    {!missing && <meta property="og:url" content={url} />}
+    <meta property="og:image" content={new URL(image, Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href={sans} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={mono} as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      // before the first paint, so the page never flashes the wrong theme
+      (() => {
+        const root = document.documentElement, system = matchMedia("(prefers-color-scheme: dark)");
+        window.setTheme = (choice) => {
+          if (choice) try { localStorage.theme = choice; } catch {}
+          let saved; try { saved = localStorage.theme; } catch {}
+          root.dataset.theme = choice || saved || (system.matches ? "dark" : "light");
+          document.querySelector('meta[name="theme-color"]').content = root.dataset.theme === "dark" ? "#07080f" : "#fff0dc";
+          dispatchEvent(new Event("themechange"));
+        };
+        window.setTheme();
+        system.addEventListener("change", () => window.setTheme());
+      })();
+    </script>
+  </head>
+  <body class={name}>
+    <div class="sheet">
+      <a class="skip mono" href="#main">Skip to the content</a>
+      <header>
+        <nav class="top mono" aria-label="Main">
+          {!home && <a class="me" href="/">Grecil</a>}
+          <a href="/writing/" aria-current={here("/writing/")}>Writing</a>
+          <a href="/#projects">Projects</a>
+          <a href="/resume.pdf">Resume</a>
+        </nav>
+      </header>
+      <main id="main"><slot /></main>
+      <footer class="foot mono">
+        <div>
+          <ul>
+            <li><a href="https://404salad.github.io/webring/Grecil/previous">Previous</a></li>
+            <li><a href="https://404salad.github.io/webring">Webring</a></li>
+            <li><a href="https://404salad.github.io/webring/Grecil/next">Next</a></li>
+          </ul>
+          <ul>
+            <li><a href="/rss.xml">RSS</a></li>
+            <li><button type="button" id="theme" hidden>Use dark theme</button></li>
+          </ul>
+        </div>
+      </footer>
+    </div>
+    <script is:inline>
+      (() => {
+        const button = document.getElementById("theme"), root = document.documentElement;
+        const other = () => (root.dataset.theme === "dark" ? "light" : "dark");
+        const label = () => (button.textContent = `Use ${other()} theme`);
+        label();
+        button.hidden = false;
+        button.onclick = () => window.setTheme(other());
+        addEventListener("themechange", label);
+      })();
+    </script>
+  </body>
+</html>

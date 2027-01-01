@@ -1,0 +1,15 @@
+---
+/** The top of every page but the home page: a title beside its halftone cover. */
+type Props = { title: string; cover: string };
+const { title, cover } = Astro.props;
+---
+<header class="title">
+  <div>
+    <h1 class:list={{ long: title.length > 60 }}>{title}</h1>
+    <slot />
+  </div>
+  <picture>
+    <source media="(max-width: 720px)" srcset={`/covers/${cover}-wide.svg`} width="720" height="240" />
+    <img class="cover" src={`/covers/${cover}-plate.svg`} width="384" height="336" alt="" />
+  </picture>
+</header>
